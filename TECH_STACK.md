@@ -1,156 +1,112 @@
-# ContentCMS — Tech Stack & Project Documentation
+# Tech Stack Documentation
 
-## Tech Stack
+## Technology Stack
 
-| Layer | Technology | Version |
-|-------|-----------|---------|
-| Framework | Next.js | 16.x |
-| Language | TypeScript | 5.x |
-| Styling | Tailwind CSS | 4.x |
-| UI Primitives | Radix UI | latest |
-| Charts | Recharts | 3.x |
-| Date Utilities | date-fns | 4.x |
-| Icons | Lucide React | latest |
-| Class Merging | clsx + tailwind-merge | latest |
-
----
+| Technology | Version | Purpose |
+|---|---|---|
+| **Next.js** | 16.x (v14 App Router pattern) | React framework with App Router, SSR/SSG |
+| **TypeScript** | ^5 | Type safety across all components and data |
+| **Tailwind CSS** | ^4 | Utility-first CSS with CSS variable theming |
+| **Radix UI** | Latest | Headless accessible UI primitives |
+| **Recharts** | ^3 | Composable chart library for analytics |
+| **date-fns** | ^4 | Date manipulation and formatting |
+| **lucide-react** | Latest | Icon library |
+| **class-variance-authority** | ^0.7 | Component variant management |
+| **clsx + tailwind-merge** | Latest | Conditional class name utilities |
 
 ## Folder Structure
 
 ```
-blank-app/
+/home/user/blank-app/
 ├── app/                          # Next.js App Router
-│   ├── layout.tsx                # Root layout — global dark theme, sidebar wrapper
-│   ├── page.tsx                  # Root page — redirects to /instagram
-│   ├── globals.css               # Global CSS variables and dark theme tokens
+│   ├── globals.css               # Global styles, CSS variables (dark theme)
+│   ├── layout.tsx                # Root layout with Sidebar
+│   ├── page.tsx                  # Root redirect to /dashboard
 │   └── (dashboard)/              # Route group (no URL segment)
+│       ├── layout.tsx            # Dashboard group layout
+│       ├── dashboard/page.tsx    # Main overview dashboard
 │       ├── instagram/page.tsx    # Instagram Manager
-│       ├── analytics/page.tsx    # Analytics Dashboard
+│       ├── analytics/page.tsx    # Analytics with charts
 │       ├── calendar/page.tsx     # Content Calendar
 │       ├── competitors/page.tsx  # Competitor Tracker
 │       └── news/page.tsx         # News Consolidator
 ├── components/
 │   ├── layout/
-│   │   └── Sidebar.tsx           # Collapsible sidebar navigation
-│   └── ui/                       # Reusable UI primitives (shadcn-style)
+│   │   └── Sidebar.tsx           # Navigation sidebar (collapsible)
+│   └── ui/                       # Custom shadcn-style UI components
 │       ├── badge.tsx
 │       ├── button.tsx
 │       ├── card.tsx
 │       ├── dialog.tsx
 │       ├── input.tsx
 │       ├── popover.tsx
+│       ├── scroll-area.tsx
 │       ├── select.tsx
 │       ├── separator.tsx
 │       ├── tabs.tsx
 │       └── textarea.tsx
 ├── lib/
-│   ├── utils.ts                  # cn() utility (clsx + tailwind-merge)
-│   └── mock-data.ts              # Typed mock data for all dashboard sections
+│   ├── utils.ts                  # cn() utility function
+│   └── mock-data.ts              # All mock data for all sections
 ├── types/
-│   └── index.ts                  # Shared TypeScript interfaces
-├── public/                       # Static assets
+│   └── index.ts                  # All TypeScript interfaces
 ├── TECH_STACK.md                 # This file
-├── package.json
-├── tsconfig.json
-├── next.config.ts
-└── tailwind.config (inline via postcss)
+└── package.json
 ```
-
----
 
 ## Component Conventions
 
-### UI Components (`components/ui/`)
-- Built on **Radix UI primitives** with Tailwind CSS styling
-- Follow the **shadcn/ui** pattern: each file exports named components
-- Use `cn()` from `@/lib/utils` for conditional class merging
-- All interactive components include `"use client"` directive
-- CSS variables used for theming (no hardcoded colors in components)
+### "use client" Directive
+All interactive components use the `"use client"` directive at the top. This includes:
+- Pages with `useState` / `useEffect` (all dashboard pages are client components)
+- UI components wrapping Radix UI primitives (Dialog, Select, Tabs, Popover, etc.)
+- The Sidebar (uses `usePathname` for active state)
 
-### Page Components (`app/(dashboard)/*/page.tsx`)
-- All pages are **Client Components** (`"use client"`) to support interactivity
-- Each page is self-contained with its own state management
-- Data is imported from `@/lib/mock-data` (ready to swap with API calls)
-- Pages follow a consistent layout: Header → Controls → Content
+### UI Component Pattern
+Components follow the shadcn/ui pattern:
+- Built on Radix UI primitives for accessibility
+- Styled with Tailwind CSS utility classes
+- Use CSS custom properties (var(--primary), etc.) for theming
+- Accept standard HTML attributes via `React.forwardRef`
 
-### Naming Conventions
-- Components: PascalCase (`PostCard`, `KPICard`)
-- Files: camelCase for utilities (`mock-data.ts`, `utils.ts`)
-- Types: PascalCase interfaces (`InstagramPost`, `Competitor`)
-- CSS Variables: kebab-case (`--primary`, `--muted-foreground`)
-
----
-
-## Dark Theme Configuration
-
-### CSS Variables (defined in `app/globals.css`)
-```css
-:root {
-  --background: #0a0a0f;          /* Page background */
-  --foreground: #f1f1f3;          /* Primary text */
-  --card: #111118;                /* Card background */
-  --card-foreground: #f1f1f3;     /* Card text */
-  --primary: #7c3aed;             /* Purple accent (CTAs, active states) */
-  --secondary: #1e1e2e;           /* Subtle backgrounds */
-  --muted: #1a1a2e;               /* Muted elements */
-  --muted-foreground: #71718a;    /* Muted text */
-  --border: #2a2a3e;              /* Border color */
-  --input: #1e1e2e;               /* Input background */
-  --ring: #7c3aed;                /* Focus ring */
-}
-```
-
-The `dark` class is set on the `<html>` element in `app/layout.tsx` to ensure global dark mode.
-
----
+### Styling Conventions
+- All theme colors use CSS custom properties defined in `globals.css`
+- Dark theme applied globally via CSS variables (no Tailwind `dark:` prefix needed)
+- Card backgrounds: `var(--card)` (#111118)
+- Page backgrounds: `var(--background)` (#0a0a0f)
+- Borders: `var(--border)` (#2a2a3e)
+- Primary/accent: `var(--primary)` (#7c3aed - purple/violet)
 
 ## Key Setup Decisions
 
-### 1. Next.js App Router
-Chosen for its file-based routing, server/client component separation, and route groups. The `(dashboard)` route group allows shared layout context without affecting URL paths.
+### App Router
+Using Next.js App Router (not Pages Router) for:
+- Nested layouts
+- Route groups with `(dashboard)/` for shared layout
+- Server Components by default (pages opt in to client with "use client")
 
-### 2. Route Groups
-The `(dashboard)` group keeps all dashboard pages organized without adding a `/dashboard` URL prefix. Routes are: `/instagram`, `/analytics`, `/calendar`, `/competitors`, `/news`.
-
-### 3. Client Components
-All dashboard pages use `"use client"` to enable React state for interactivity (tabs, dialogs, filters, sorting). In a production app, data fetching would happen in Server Components and interactive UI would be extracted into client leaf components.
-
-### 4. Radix UI Primitives (without shadcn CLI)
-Instead of running `shadcn init`, the Radix UI packages are installed directly and styled with Tailwind. This gives full control over theming while keeping the accessible, headless component behavior of Radix.
-
-### 5. CSS Variables for Theming
-All colors reference CSS variables (`var(--primary)`, `var(--border)`, etc.) rather than Tailwind color tokens. This makes theme switching straightforward and keeps the design system consistent.
-
-### 6. Mock Data Architecture
-All mock data is typed and lives in `lib/mock-data.ts`. Each page imports only what it needs. This pattern makes it easy to replace mock data with real API calls without changing component code.
-
-### 7. Recharts for Data Visualization
-Recharts is used for the Analytics dashboard charts (BarChart, LineChart). All chart components use `ResponsiveContainer` for fluid resizing and custom tooltip components for consistent dark-theme styling.
-
----
-
-## Dashboard Sections
-
-| Section | Route | Key Features |
-|---------|-------|-------------|
-| Instagram Manager | `/instagram` | Tabbed view (Scheduled/Drafts/Published/Backlog), Add post dialog, card grid |
-| Analytics | `/analytics` | KPI cards, bar + line charts (Recharts), top posts table, Metricool integration placeholder |
-| Content Calendar | `/calendar` | Monthly calendar grid, platform-colored chips, popover post details, platform filters |
-| Competitor Tracker | `/competitors` | Sortable table, competitor cards, add competitor form, recent posts panel |
-| News Consolidator | `/news` | RSS feed cards, category filters, search, source avatars, refresh button |
-
----
-
-## Adding Real Data
-
-To connect real APIs, replace the mock data imports in each page:
-
-```typescript
-// Before (mock):
-import { mockInstagramPosts } from "@/lib/mock-data";
-
-// After (API route):
-const posts = await fetch("/api/instagram/posts").then(r => r.json());
+### Dark Theme Configuration
+Tailwind v4 uses CSS-based configuration instead of `tailwind.config.ts`.
+Theme defined in `globals.css` using `@theme inline` block:
+```css
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
 ```
+Dark theme CSS variables are defined once in `:root` — no `dark:` media query needed since the app is always dark.
 
-For the Analytics section, integrate the [Metricool API](https://metricool.com) to pull real metrics. For News, configure RSS feed URLs and use a server-side RSS parser (e.g., `rss-parser` npm package) in a Next.js API route.
+### Mock Data Architecture
+All mock data lives in `/lib/mock-data.ts` with TypeScript interfaces in `/types/index.ts`.
+Data is imported directly into pages — no API calls needed for the demo.
+
+### Route Group Pattern
+`app/(dashboard)/` is a route group:
+- The `(dashboard)` segment does NOT appear in URLs
+- Pages are accessible as `/dashboard`, `/instagram`, `/analytics`, etc.
+- The shared `layout.tsx` inside the group applies to all pages in the group
+
+### Sidebar Layout
+The Sidebar is placed in the root `app/layout.tsx` and is always visible across all pages.
+It uses `usePathname()` to highlight the active navigation item.
+It is collapsible — clicking "Collapse" reduces it to icon-only mode (16px wide → 64px).
